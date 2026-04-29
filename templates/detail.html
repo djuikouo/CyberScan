@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CyberScan — {{ faille.id }}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --green: #00ff41;
+            --blue: #00bfff;
+            --red: #ff4444;
+            --orange: #ffaa00;
+            --dark: #050810;
+            --card: #0d1117;
+            --card2: #161b22;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background-color: var(--dark);
+            color: #c9d1d9;
+            font-family: 'Share Tech Mono', monospace;
+            min-height: 100vh;
+        }
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background-image: 
+                linear-gradient(rgba(0,255,65,0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0,255,65,0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            pointer-events: none;
+            z-index: 0;
+        }
+        .navbar {
+            background: rgba(5,8,16,0.95);
+            border-bottom: 1px solid rgba(0,255,65,0.3);
+            backdrop-filter: blur(20px);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            padding: 1rem 3rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .navbar-brand {
+            font-family: 'Orbitron', monospace;
+            font-weight: 900;
+            font-size: 1.4rem;
+            color: var(--green);
+            text-shadow: 0 0 20px var(--green);
+            letter-spacing: 4px;
+        }
+        .nav-btn {
+            border: 1px solid rgba(0,255,65,0.4);
+            color: var(--green);
+            background: rgba(0,255,65,0.05);
+            padding: 0.5rem 1.5rem;
+            border-radius: 6px;
+            text-decoration: none;
+            font-size: 0.85rem;
+            letter-spacing: 2px;
+            transition: all 0.3s;
+        }
+        .nav-btn:hover {
+            background: var(--green);
+            color: #000;
+            box-shadow: 0 0 20px rgba(0,255,65,0.4);
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 3rem 2rem;
+            position: relative;
+            z-index: 1;
+        }
+        /* Header faille */
+        .faille-header {
+            background: var(--card);
+            border: 1px solid #21262d;
+            border-radius: 16px;
+            padding: 2.5rem;
+            margin-bottom: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+        .faille-header::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 4px;
+            background: {% if faille.niveau == 'Critique' %}linear-gradient(90deg, var(--red), transparent){% elif faille.niveau == 'Moderee' %}linear-gradient(90deg, var(--orange), transparent){% else %}linear-gradient(90deg, var(--green), transparent){% endif %};
+        }
+        .cve-title {
+            font-family: 'Orbitron', monospace;
+            font-size: 1.8rem;
+            font-weight: 900;
+            color: var(--blue);
+            text-shadow: 0 0 20px rgba(0,191,255,0.3);
+            margin-bottom: 1rem;
+            letter-spacing: 3px;
+        }
+        .faille-meta {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-bottom: 1.5rem;
+        }
+        .meta-badge {
+            padding: 0.4rem 1rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            letter-spacing: 1px;
+        }
+        .meta-critique { background: rgba(255,68,68,0.15); color: var(--red); border: 1px solid rgba(255,68,68,0.3); }
+        .meta-moderee { background: rgba(255,170,0,0.15); color: var(--orange); border: 1px solid rgba(255,170,0,0.3); }
+        .meta-faible { background: rgba(0,255,65,0.15); color: var(--green); border: 1px solid rgba(0,255,65,0.3); }
+        .meta-info { background: rgba(0,191,255,0.1); color: var(--blue); border: 1px solid rgba(0,191,255,0.3); }
+        .description {
+            color: #8b949e;
+            line-height: 1.8;
+            font-size: 0.9rem;
+        }
+        /* Score card */
+        .score-section {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        .score-card {
+            background: var(--card);
+            border: 1px solid #21262d;
+            border-radius: 12px;
+            padding: 1.5rem;
+            text-align: center;
+            transition: all 0.3s;
+        }
+        .score-card:hover {
+            border-color: #30363d;
+            transform: translateY(-3px);
+        }
+        .score-label {
+            color: #8b949e;
+            font-size: 0.7rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 0.8rem;
+        }
+        .score-value {
+            font-family: 'Orbitron', monospace;
+            font-size: 2rem;
+            font-weight: 900;
+        }
+        .score-critique { color: var(--red); text-shadow: 0 0 20px rgba(255,68,68,0.5); }
+        .score-moderee { color: var(--orange); text-shadow: 0 0 20px rgba(255,170,0,0.5); }
+        .score-faible { color: var(--green); text-shadow: 0 0 20px rgba(0,255,65,0.5); }
+        .score-text { color: var(--blue); font-size: 0.85rem; }
+        /* Sections */
+        .info-card {
+            background: var(--card);
+            border: 1px solid #21262d;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        .info-card h5 {
+            color: var(--green);
+            font-size: 0.8rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid #21262d;
+        }
+        .vecteur-text {
+            background: var(--card2);
+            padding: 1rem;
+            border-radius: 8px;
+            color: var(--blue);
+            font-size: 0.85rem;
+            word-break: break-all;
+        }
+        .ref-link {
+            display: block;
+            color: #8b949e;
+            text-decoration: none;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid #161b22;
+            font-size: 0.8rem;
+            transition: all 0.2s;
+            word-break: break-all;
+        }
+        .ref-link:hover { color: var(--blue); padding-left: 0.5rem; }
+        .ref-link:last-child { border-bottom: none; }
+        .faiblesse-item {
+            background: rgba(255,170,0,0.05);
+            border: 1px solid rgba(255,170,0,0.2);
+            color: var(--orange);
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            margin-bottom: 0.5rem;
+        }
+        .dates-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+        .date-item { text-align: center; }
+        .date-label { color: #484f58; font-size: 0.7rem; letter-spacing: 2px; margin-bottom: 0.3rem; }
+        .date-value { color: var(--green); font-size: 0.9rem; }
+    </style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar">
+    <div class="navbar-brand">🛡️ CYBERSCAN</div>
+    <div style="display:flex; gap:1rem;">
+        <a href="/" class="nav-btn">⬅ ACCUEIL</a>
+        <a href="/analyse" class="nav-btn">📊 ANALYSE</a>
+    </div>
+</nav>
+
+<div class="container">
+
+    <!-- Header -->
+    <div class="faille-header">
+        <div class="cve-title">{{ faille.id }}</div>
+        <div class="faille-meta">
+            {% if faille.niveau == "Critique" %}
+                <span class="meta-badge meta-critique">⚠ CRITIQUE</span>
+            {% elif faille.niveau == "Moderee" %}
+                <span class="meta-badge meta-moderee">◆ MODÉRÉE</span>
+            {% else %}
+                <span class="meta-badge meta-faible">✓ FAIBLE</span>
+            {% endif %}
+            <span class="meta-badge meta-info">📅 {{ faille.date }}</span>
+            <span class="meta-badge meta-info">🔄 Modifié: {{ faille.modifie }}</span>
+        </div>
+        <p class="description">{{ faille.description }}</p>
+    </div>
+
+    <!-- Scores -->
+    <div class="score-section">
+        <div class="score-card">
+            <div class="score-label">Score CVSS</div>
+            <div class="score-value {% if faille.score >= 7 %}score-critique{% elif faille.score >= 4 %}score-moderee{% else %}score-faible{% endif %}">
+                {{ faille.score }}
+            </div>
+        </div>
+        <div class="score-card">
+            <div class="score-label">Sévérité</div>
+            <div class="score-value score-text">{{ faille.severite }}</div>
+        </div>
+        <div class="score-card">
+            <div class="score-label">Dates</div>
+            <div class="dates-grid">
+                <div class="date-item">
+                    <div class="date-label">PUBLIÉ</div>
+                    <div class="date-value">{{ faille.date }}</div>
+                </div>
+                <div class="date-item">
+                    <div class="date-label">MODIFIÉ</div>
+                    <div class="date-value">{{ faille.modifie }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Vecteur -->
+    {% if faille.vecteur != "N/A" %}
+    <div class="info-card">
+        <h5>🔗 Vecteur d'attaque</h5>
+        <div class="vecteur-text">{{ faille.vecteur }}</div>
+    </div>
+    {% endif %}
+
+    <!-- Faiblesses -->
+    {% if faille.faiblesses %}
+    <div class="info-card">
+        <h5>⚡ Faiblesses identifiées</h5>
+        {% for f in faille.faiblesses %}
+            <div class="faiblesse-item">{{ f }}</div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Références -->
+    {% if faille.references %}
+    <div class="info-card">
+        <h5>📚 Références officielles</h5>
+        {% for ref in faille.references %}
+            <a href="{{ ref.url }}" target="_blank" class="ref-link">
+                🔗 {{ ref.url }}
+            </a>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

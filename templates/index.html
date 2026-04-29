@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CyberScan — Surveillance des Vulnérabilités</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --green: #00ff41;
+            --blue: #00bfff;
+            --red: #ff4444;
+            --orange: #ffaa00;
+            --dark: #050810;
+            --card: #0d1117;
+            --card2: #161b22;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        
+        body {
+            background-color: var(--dark);
+            color: #c9d1d9;
+            font-family: 'Share Tech Mono', monospace;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Grille animée en fond */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background-image: 
+                linear-gradient(rgba(0,255,65,0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0,255,65,0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Navbar */
+        .navbar {
+            background: rgba(5,8,16,0.95);
+            border-bottom: 1px solid rgba(0,255,65,0.3);
+            backdrop-filter: blur(20px);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            padding: 1rem 3rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .navbar-brand {
+            font-family: 'Orbitron', monospace;
+            font-weight: 900;
+            font-size: 1.4rem;
+            color: var(--green);
+            text-shadow: 0 0 20px var(--green);
+            letter-spacing: 4px;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+        .navbar-brand span {
+            width: 10px;
+            height: 10px;
+            background: var(--green);
+            border-radius: 50%;
+            display: inline-block;
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 5px var(--green); opacity: 1; }
+            50% { box-shadow: 0 0 20px var(--green); opacity: 0.5; }
+        }
+        .nav-links { display: flex; gap: 1rem; align-items: center; }
+        .nav-btn {
+            border: 1px solid rgba(0,255,65,0.4);
+            color: var(--green);
+            background: rgba(0,255,65,0.05);
+            padding: 0.5rem 1.5rem;
+            border-radius: 6px;
+            text-decoration: none;
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 0.85rem;
+            letter-spacing: 2px;
+            transition: all 0.3s;
+        }
+        .nav-btn:hover {
+            background: var(--green);
+            color: #000;
+            box-shadow: 0 0 20px rgba(0,255,65,0.4);
+            transform: translateY(-2px);
+        }
+
+        /* Hero Section */
+        .hero {
+            text-align: center;
+            padding: 5rem 1rem 3rem;
+            position: relative;
+            z-index: 1;
+        }
+        .hero-badge {
+            display: inline-block;
+            background: rgba(0,255,65,0.1);
+            border: 1px solid rgba(0,255,65,0.3);
+            color: var(--green);
+            padding: 0.4rem 1.5rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            letter-spacing: 3px;
+            margin-bottom: 1.5rem;
+            animation: fadeIn 1s ease;
+        }
+        .hero h1 {
+            font-family: 'Orbitron', monospace;
+            font-weight: 900;
+            font-size: 3rem;
+            background: linear-gradient(135deg, var(--green), var(--blue));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: 5px;
+            margin-bottom: 1rem;
+            animation: fadeIn 1s ease 0.2s both;
+        }
+        .hero p {
+            color: #8b949e;
+            font-size: 0.9rem;
+            letter-spacing: 3px;
+            animation: fadeIn 1s ease 0.4s both;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Stats */
+        .stats-section {
+            max-width: 1000px;
+            margin: 0 auto 3rem;
+            padding: 0 2rem;
+            position: relative;
+            z-index: 1;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+        }
+        .stat-card {
+            background: var(--card);
+            border: 1px solid #21262d;
+            border-radius: 16px;
+            padding: 2rem;
+            text-align: center;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+            animation: fadeIn 1s ease both;
+        }
+        .stat-card::after {
+            content: '';
+            position: absolute;
+            bottom: 0; left: 0;
+            width: 100%; height: 2px;
+        }
+        .stat-card.critique::after { background: linear-gradient(90deg, transparent, var(--red), transparent); }
+        .stat-card.moderee::after { background: linear-gradient(90deg, transparent, var(--orange), transparent); }
+        .stat-card.faible::after { background: linear-gradient(90deg, transparent, var(--green), transparent); }
+        .stat-card:hover {
+            transform: translateY(-8px);
+            border-color: #30363d;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+        }
+        .stat-icon {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+        }
+        .stat-number {
+            font-family: 'Orbitron', monospace;
+            font-size: 3.5rem;
+            font-weight: 900;
+            line-height: 1;
+            margin-bottom: 0.8rem;
+        }
+        .stat-card.critique .stat-number { color: var(--red); text-shadow: 0 0 30px rgba(255,68,68,0.5); }
+        .stat-card.moderee .stat-number { color: var(--orange); text-shadow: 0 0 30px rgba(255,170,0,0.5); }
+        .stat-card.faible .stat-number { color: var(--green); text-shadow: 0 0 30px rgba(0,255,65,0.5); }
+        .stat-label {
+            color: #8b949e;
+            font-size: 0.75rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        /* Search */
+        .search-section {
+            max-width: 800px;
+            margin: 0 auto 3rem;
+            padding: 0 2rem;
+            position: relative;
+            z-index: 1;
+        }
+        .search-card {
+            background: var(--card);
+            border: 1px solid #21262d;
+            border-radius: 16px;
+            padding: 2rem;
+        }
+        .search-title {
+            color: #8b949e;
+            font-size: 0.8rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            margin-bottom: 1rem;
+        }
+        .search-wrapper {
+            display: flex;
+            gap: 1rem;
+            background: var(--dark);
+            border: 1px solid #30363d;
+            border-radius: 10px;
+            padding: 0.5rem;
+            transition: all 0.3s;
+        }
+        .search-wrapper:focus-within {
+            border-color: var(--green);
+            box-shadow: 0 0 20px rgba(0,255,65,0.1);
+        }
+        .search-input {
+            background: transparent;
+            border: none;
+            color: #c9d1d9;
+            padding: 0.6rem 1rem;
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 0.95rem;
+            width: 100%;
+            outline: none;
+        }
+        .search-input::placeholder { color: #484f58; }
+        .btn-scan {
+            background: linear-gradient(135deg, var(--green), #00cc33);
+            color: #000;
+            border: none;
+            padding: 0.7rem 2rem;
+            border-radius: 8px;
+            font-family: 'Orbitron', monospace;
+            font-weight: 700;
+            font-size: 0.8rem;
+            letter-spacing: 2px;
+            cursor: pointer;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+        .btn-scan:hover {
+            box-shadow: 0 0 25px rgba(0,255,65,0.5);
+            transform: scale(1.05);
+        }
+        .search-tags {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            margin-top: 1rem;
+        }
+        .search-tag {
+            background: rgba(0,191,255,0.1);
+            border: 1px solid rgba(0,191,255,0.3);
+            color: var(--blue);
+            padding: 0.2rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+        }
+        .search-tag:hover {
+            background: rgba(0,191,255,0.2);
+            color: var(--blue);
+        }
+
+        /* Table */
+        .table-section {
+            max-width: 1200px;
+            margin: 0 auto 3rem;
+            padding: 0 2rem;
+            position: relative;
+            z-index: 1;
+        }
+        .table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+        .table-title {
+            color: #c9d1d9;
+            font-family: 'Orbitron', monospace;
+            font-size: 0.9rem;
+            letter-spacing: 2px;
+        }
+        .table-count {
+            background: rgba(0,255,65,0.1);
+            border: 1px solid rgba(0,255,65,0.3);
+            color: var(--green);
+            padding: 0.3rem 1rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+        }
+        .table-card {
+            background: var(--card);
+            border: 1px solid #21262d;
+            border-radius: 16px;
+            overflow: hidden;
+        }
+        .cyber-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+        }
+        .cyber-table th {
+            background: var(--card2);
+            color: #8b949e;
+            padding: 1rem 1.5rem;
+            text-align: left;
+            font-size: 0.75rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            border-bottom: 1px solid #21262d;
+        }
+        .cyber-table td {
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid #161b22;
+            color: #8b949e;
+            vertical-align: middle;
+            transition: all 0.2s;
+        }
+        .cyber-table tr:hover td {
+            background: var(--card2);
+            color: #c9d1d9;
+        }
+        .cyber-table tr:last-child td { border-bottom: none; }
+        .cve-id {
+            color: var(--blue);
+            font-weight: bold;
+            font-size: 0.8rem;
+            white-space: nowrap;
+        }
+        .description-text {
+            color: #8b949e;
+            max-width: 400px;
+            line-height: 1.4;
+        }
+        .score-pill {
+            display: inline-block;
+            padding: 0.3rem 0.8rem;
+            border-radius: 6px;
+            font-weight: bold;
+            font-size: 0.85rem;
+        }
+        .score-high { background: rgba(255,68,68,0.15); color: var(--red); }
+        .score-med { background: rgba(255,170,0,0.15); color: var(--orange); }
+        .score-low { background: rgba(0,255,65,0.15); color: var(--green); }
+        .badge-niveau {
+            padding: 0.3rem 1rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            letter-spacing: 1px;
+            font-weight: bold;
+        }
+        .badge-critique {
+            background: rgba(255,68,68,0.15);
+            color: var(--red);
+            border: 1px solid rgba(255,68,68,0.3);
+        }
+        .badge-moderee {
+            background: rgba(255,170,0,0.15);
+            color: var(--orange);
+            border: 1px solid rgba(255,170,0,0.3);
+        }
+        .badge-faible {
+            background: rgba(0,255,65,0.15);
+            color: var(--green);
+            border: 1px solid rgba(0,255,65,0.3);
+        }
+        .date-text { color: #484f58; font-size: 0.8rem; white-space: nowrap; }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 3rem 2rem;
+            color: #484f58;
+            font-size: 0.75rem;
+            letter-spacing: 3px;
+            border-top: 1px solid #161b22;
+            position: relative;
+            z-index: 1;
+        }
+        .footer span { color: var(--green); }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .stats-grid { grid-template-columns: 1fr; }
+            .hero h1 { font-size: 1.8rem; }
+            .navbar { padding: 1rem; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar">
+    <div class="navbar-brand">
+        🛡️ CYBERSCAN <span></span>
+    </div>
+    <div class="nav-links">
+        <a href="/analyse" class="nav-btn">📊 ANALYSE</a>
+    </div>
+</nav>
+
+<!-- Hero -->
+<div class="hero">
+    <div class="hero-badge">⚡ SYSTÈME DE SURVEILLANCE EN TEMPS RÉEL</div>
+    <h1>TABLEAU DE BORD</h1>
+    <p>COLLECTE ET ANALYSE DES VULNÉRABILITÉS EN LIGNE</p>
+</div>
+
+<!-- Stats -->
+<div class="stats-section">
+    <div class="stats-grid">
+        <div class="stat-card critique">
+            <div class="stat-icon">🔴</div>
+            <div class="stat-number">{{ critiques }}</div>
+            <div class="stat-label">Failles Critiques</div>
+        </div>
+        <div class="stat-card moderee">
+            <div class="stat-icon">🟡</div>
+            <div class="stat-number">{{ moderees }}</div>
+            <div class="stat-label">Failles Modérées</div>
+        </div>
+        <div class="stat-card faible">
+            <div class="stat-icon">🟢</div>
+            <div class="stat-number">{{ faibles }}</div>
+            <div class="stat-label">Failles Faibles</div>
+        </div>
+    </div>
+</div>
+
+<!-- Search -->
+<div class="search-section">
+    <div class="search-card">
+        <div class="search-title">🔍 Scanner les vulnérabilités</div>
+        <form action="/recherche" method="GET">
+            <div class="search-wrapper">
+                <input type="text" name="q" class="search-input"
+                    placeholder="Ex: Windows, Apache, Linux, Android...">
+                <button type="submit" class="btn-scan">SCANNER</button>
+            </div>
+        </form>
+        <div class="search-tags">
+            <a href="/recherche?q=windows" class="search-tag">Windows</a>
+            <a href="/recherche?q=linux" class="search-tag">Linux</a>
+            <a href="/recherche?q=android" class="search-tag">Android</a>
+            <a href="/recherche?q=apache" class="search-tag">Apache</a>
+            <a href="/recherche?q=cisco" class="search-tag">Cisco</a>
+            <a href="/recherche?q=chrome" class="search-tag">Chrome</a>
+        </div>
+    </div>
+</div>
+
+<!-- Table -->
+<div class="table-section">
+    <div class="table-header">
+        <div class="table-title">📋 DERNIÈRES VULNÉRABILITÉS</div>
+        <div class="table-count">{{ failles|length }} failles collectées</div>
+    </div>
+    <div class="table-card">
+        <table class="cyber-table">
+            <thead>
+                <tr>
+                    <th>CVE ID</th>
+                    <th>Description</th>
+                    <th>Score</th>
+                    <th>Niveau</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for faille in failles %}
+                <tr>
+                    <td><span class="cve-id">{{ faille.id }}</span></td>
+                    <td><div class="description-text">{{ faille.description[:120] }}...</div></td>
+                    <td>
+                        <span class="score-pill {% if faille.score >= 7 %}score-high{% elif faille.score >= 4 %}score-med{% else %}score-low{% endif %}">
+                            {{ faille.score }}
+                        </span>
+                    </td>
+                    <td>
+                        {% if faille.niveau == "Critique" %}
+                            <span class="badge-niveau badge-critique">⚠ CRITIQUE</span>
+                        {% elif faille.niveau == "Moderee" %}
+                            <span class="badge-niveau badge-moderee">◆ MODÉRÉE</span>
+                        {% else %}
+                            <span class="badge-niveau badge-faible">✓ FAIBLE</span>
+                        {% endif %}
+                    </td>
+                    <td><span class="date-text">{{ faille.date }}</span></td>
+                </tr>
+                {% endfor %}

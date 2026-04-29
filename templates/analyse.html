@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CyberScan — Analyse</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --green: #00ff41;
+            --blue: #00bfff;
+            --red: #ff4444;
+            --orange: #ffaa00;
+            --dark: #050810;
+            --card: #0d1117;
+            --card2: #161b22;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background-color: var(--dark);
+            color: #c9d1d9;
+            font-family: 'Share Tech Mono', monospace;
+            min-height: 100vh;
+        }
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background-image:
+                linear-gradient(rgba(0,255,65,0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0,255,65,0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            pointer-events: none;
+            z-index: 0;
+        }
+        .navbar {
+            background: rgba(5,8,16,0.95);
+            border-bottom: 1px solid rgba(0,255,65,0.3);
+            backdrop-filter: blur(20px);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            padding: 1rem 3rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .navbar-brand {
+            font-family: 'Orbitron', monospace;
+            font-weight: 900;
+            font-size: 1.4rem;
+            color: var(--green);
+            text-shadow: 0 0 20px var(--green);
+            letter-spacing: 4px;
+        }
+        .nav-btn {
+            border: 1px solid rgba(0,255,65,0.4);
+            color: var(--green);
+            background: rgba(0,255,65,0.05);
+            padding: 0.5rem 1.5rem;
+            border-radius: 6px;
+            text-decoration: none;
+            font-size: 0.85rem;
+            letter-spacing: 2px;
+            transition: all 0.3s;
+        }
+        .nav-btn:hover {
+            background: var(--green);
+            color: #000;
+            box-shadow: 0 0 20px rgba(0,255,65,0.4);
+        }
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 3rem 2rem;
+            position: relative;
+            z-index: 1;
+        }
+        .hero {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+        .hero h1 {
+            font-family: 'Orbitron', monospace;
+            font-weight: 900;
+            font-size: 2rem;
+            background: linear-gradient(135deg, var(--green), var(--blue));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: 5px;
+            margin-bottom: 0.5rem;
+        }
+        .hero p { color: #8b949e; font-size: 0.85rem; letter-spacing: 2px; }
+        .technique-card {
+            background: var(--card);
+            border: 1px solid #21262d;
+            border-radius: 16px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            transition: all 0.3s;
+        }
+        .technique-card:hover {
+            border-color: #30363d;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+        .technique-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 0.8rem;
+        }
+        .technique-number {
+            font-family: 'Orbitron', monospace;
+            font-size: 1.5rem;
+            font-weight: 900;
+            color: var(--green);
+            text-shadow: 0 0 15px var(--green);
+            min-width: 40px;
+        }
+        .technique-title {
+            font-family: 'Orbitron', monospace;
+            font-size: 0.9rem;
+            color: #c9d1d9;
+            letter-spacing: 2px;
+        }
+        .technique-desc {
+            color: #8b949e;
+            font-size: 0.8rem;
+            letter-spacing: 1px;
+            margin-bottom: 1.5rem;
+            padding-left: 3.5rem;
+        }
+        .footer {
+            text-align: center;
+            padding: 2rem;
+            color: #484f58;
+            font-size: 0.75rem;
+            letter-spacing: 3px;
+            border-top: 1px solid #161b22;
+        }
+        .footer span { color: var(--green); }
+    </style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar">
+    <div class="navbar-brand">🛡️ CYBERSCAN</div>
+    <div style="display:flex; gap:1rem;">
+        <a href="/" class="nav-btn">⬅ ACCUEIL</a>
+    </div>
+</nav>
+
+<div class="container">
+
+    <!-- Hero -->
+    <div class="hero">
+        <h1>📊 ANALYSE DESCRIPTIVE</h1>
+        <p>ANALYSE DE <span style="color:var(--green);">{{ total }}</span> VULNÉRABILITÉS COLLECTÉES EN LIGNE</p>
+    </div>
+
+    <!-- Technique 1 -->
+    <div class="technique-card">
+        <div class="technique-header">
+            <div class="technique-number">01</div>
+            <div class="technique-title">RÉGRESSION LINÉAIRE SIMPLE</div>
+        </div>
+        <div class="technique-desc">
+            Analyse la relation entre le temps (semaines) et le nombre de failles découvertes.
+            Permet de prédire l'évolution future des vulnérabilités.
+        </div>
+        {{ graphique1|safe }}
+    </div>
+
+    <!-- Technique 2 -->
+    <div class="technique-card">
+        <div class="technique-header">
+            <div class="technique-number">02</div>
+            <div class="technique-title">RÉGRESSION LINÉAIRE MULTIPLE</div>
+        </div>
+        <div class="technique-desc">
+            Prédit le score de danger en combinant plusieurs variables :
+            la semaine et le mois de publication de la faille.
+        </div>
+        {{ graphique2|safe }}
+    </div>
+
+    <!-- Technique 3 -->
+    <div class="technique-card">
+        <div class="technique-header">
+            <div class="technique-number">03</div>
+            <div class="technique-title">RÉDUCTION DE DIMENSIONNALITÉ (PCA)</div>
+        </div>
+        <div class="technique-desc">
+            Réduit les données complexes en 2 composantes principales
+            pour visualiser les similarités entre les failles.
+        </div>
+        {{ graphique3|safe }}
+    </div>
+
+    <!-- Technique 4 -->
+    <div class="technique-card">
+        <div class="technique-header">
+            <div class="technique-number">04</div>
+            <div class="technique-title">CLASSIFICATION SUPERVISÉE (RANDOM FOREST)</div>
+        </div>
+        <div class="technique-desc">
+            Classe automatiquement chaque faille en Critique, Modérée ou Faible
+            grâce à un modèle entraîné sur les données historiques.
+        </div>
+        {{ graphique4|safe }}
+    </div>
+
+    <!-- Technique 5 -->
+    <div class="technique-card">
+        <div class="technique-header">
+            <div class="technique-number">05</div>
+            <div class="technique-title">CLASSIFICATION NON SUPERVISÉE (K-MEANS)</div>
+        </div>
+        <div class="technique-desc">
+            Regroupe automatiquement les failles en 3 clusters
+            sans étiquettes préalables, révélant des profils cachés.
+        </div>
+        {{ graphique5|safe }}
+    </div>
+
+</div>
+
+<!-- Footer -->
+<div class="footer">
+    ⚡ CYBERSCAN — <span>{{ total }}</span> VULNÉRABILITÉS ANALYSÉES
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

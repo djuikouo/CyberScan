@@ -3,77 +3,303 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CyberScan - Résultats</title>
+    <title>CyberScan — Résultats</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
     <style>
-        body { background-color: #0a0a0a; color: #00ff00; font-family: 'Courier New', monospace; }
-        .navbar { background-color: #111111; border-bottom: 1px solid #00ff00; }
-        .card { background-color: #111111; border: 1px solid #00ff00; }
-        .btn-scan { background-color: #00ff00; color: #0a0a0a; font-weight: bold; }
-        h1 { color: #00ff00; text-shadow: 0 0 10px #00ff00; }
-        table { color: #00ff00; }
+        :root {
+            --red: #e63946;
+            --orange: #f4801a;
+            --dark: #1a1a2e;
+            --white: #ffffff;
+            --gray: #f8f9fa;
+            --gray2: #e9ecef;
+            --text: #212529;
+            --text2: #6c757d;
+            --gradient: linear-gradient(135deg, #e63946, #f4801a);
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { background-color: var(--white); color: var(--text); font-family: 'Inter', sans-serif; }
+        .navbar {
+            background: var(--white);
+            border-bottom: 3px solid transparent;
+            border-image: var(--gradient) 1;
+            padding: 1rem 3rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 20px rgba(0,0,0,0.08);
+        }
+        .navbar-brand {
+            font-family: 'Orbitron', monospace;
+            font-weight: 900;
+            font-size: 1.3rem;
+            background: var(--gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: 3px;
+        }
+        .nav-links { display: flex; gap: 0.5rem; }
+        .nav-btn {
+            color: var(--text2);
+            background: transparent;
+            border: none;
+            padding: 0.5rem 1.2rem;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+        .nav-btn:hover { background: var(--gray); color: var(--red); }
+        .nav-btn.active { background: var(--gradient); color: white; }
+        .hero {
+            background: var(--gradient);
+            padding: 3rem;
+            color: white;
+        }
+        .hero h1 {
+            font-family: 'Orbitron', monospace;
+            font-size: 1.8rem;
+            font-weight: 900;
+            letter-spacing: 3px;
+            margin-bottom: 0.5rem;
+        }
+        .hero p { opacity: 0.9; font-size: 0.9rem; }
+        .main-content { max-width: 1200px; margin: 0 auto; padding: 3rem; }
+        .search-card {
+            background: white;
+            border-radius: 16px;
+            padding: 2rem;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+            border: 1px solid var(--gray2);
+            margin-bottom: 2rem;
+        }
+        .search-wrapper {
+            display: flex;
+            gap: 1rem;
+            background: var(--gray);
+            border: 2px solid var(--gray2);
+            border-radius: 12px;
+            padding: 0.5rem;
+            transition: all 0.3s;
+        }
+        .search-wrapper:focus-within {
+            border-color: var(--red);
+            box-shadow: 0 0 0 4px rgba(230,57,70,0.1);
+        }
+        .search-input {
+            background: transparent;
+            border: none;
+            color: var(--text);
+            padding: 0.6rem 1rem;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.95rem;
+            width: 100%;
+            outline: none;
+        }
+        .search-input::placeholder { color: #adb5bd; }
+        .btn-scan {
+            background: var(--gradient);
+            color: white;
+            border: none;
+            padding: 0.7rem 2rem;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+        .btn-scan:hover { box-shadow: 0 8px 25px rgba(230,57,70,0.4); transform: scale(1.05); }
+        .search-tags { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 1rem; }
+        .search-tag {
+            background: var(--gray);
+            border: 1px solid var(--gray2);
+            color: var(--text2);
+            padding: 0.3rem 0.9rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+        }
+        .search-tag:hover { background: var(--gradient); color: white; border-color: transparent; }
+        .section-title {
+            font-family: 'Orbitron', monospace;
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--text);
+            letter-spacing: 2px;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+        .section-title::after {
+            content: '';
+            flex: 1;
+            height: 2px;
+            background: var(--gradient);
+            border-radius: 2px;
+        }
+        .table-card {
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+            border: 1px solid var(--gray2);
+        }
+        .table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem 2rem;
+            border-bottom: 1px solid var(--gray2);
+            background: var(--gray);
+        }
+        .table-title-text { font-weight: 700; font-size: 0.9rem; }
+        .table-count {
+            background: var(--gradient);
+            color: white;
+            padding: 0.3rem 1rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        .cyber-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+        .cyber-table th {
+            background: var(--gray);
+            color: var(--text2);
+            padding: 1rem 1.5rem;
+            text-align: left;
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            border-bottom: 1px solid var(--gray2);
+        }
+        .cyber-table td {
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid var(--gray2);
+            color: var(--text2);
+            vertical-align: middle;
+            transition: all 0.2s;
+        }
+        .cyber-table tr:hover td { background: #fff5f5; color: var(--text); }
+        .cyber-table tr:last-child td { border-bottom: none; }
+        .cve-id { color: var(--red); font-weight: 700; font-size: 0.8rem; }
+        .score-pill { display: inline-block; padding: 0.3rem 0.8rem; border-radius: 6px; font-weight: 700; font-size: 0.85rem; }
+        .score-high { background: rgba(230,57,70,0.1); color: var(--red); }
+        .score-med { background: rgba(244,128,26,0.1); color: var(--orange); }
+        .score-low { background: rgba(40,167,69,0.1); color: #28a745; }
+        .badge-niveau { padding: 0.3rem 1rem; border-radius: 20px; font-size: 0.72rem; font-weight: 600; }
+        .badge-critique { background: rgba(230,57,70,0.1); color: var(--red); }
+        .badge-moderee { background: rgba(244,128,26,0.1); color: var(--orange); }
+        .badge-faible { background: rgba(40,167,69,0.1); color: #28a745; }
+        .footer {
+            background: var(--dark);
+            color: white;
+            text-align: center;
+            padding: 2rem;
+            font-size: 0.8rem;
+            margin-top: 3rem;
+        }
+        .footer span { color: var(--orange); }
     </style>
 </head>
 <body>
 
 <!-- Navbar -->
-<nav class="navbar navbar-dark px-4 py-3">
-    <span class="navbar-brand h1">🛡️ CyberScan</span>
-    <a href="/" class="btn btn-outline-success">⬅ Accueil</a>
+<nav class="navbar">
+    <div class="navbar-brand">🛡️ CYBERSCAN</div>
+    <div class="nav-links">
+        <a href="/" class="nav-btn">🏠 Accueil</a>
+        <a href="/recherche" class="nav-btn active">🔍 Recherche</a>
+        <a href="/analyse" class="nav-btn">📊 Analyse</a>
+        <a href="/aide" class="nav-btn">❓ Aide</a>
+    </div>
 </nav>
 
-<div class="container mt-5">
+<!-- Hero -->
+<div class="hero">
+    <h1>🔍 RÉSULTATS</h1>
+    <p>{{ failles|length }} vulnérabilités trouvées pour "{{ query }}"</p>
+</div>
 
-    <!-- Titre -->
-    <div class="text-center mb-5">
-        <h1>🔍 Résultats pour "{{ query }}"</h1>
-        <p class="text-secondary">{{ failles|length }} failles trouvées</p>
-    </div>
+<div class="main-content">
 
-    <!-- Nouvelle recherche -->
-    <div class="card p-4 mb-5">
-        <form action="/recherche" method="GET" class="d-flex gap-3">
-            <input type="text" name="q" value="{{ query }}" class="form-control bg-dark text-success border-success">
-            <button type="submit" class="btn btn-scan px-4">Scanner</button>
+    <!-- Recherche -->
+    <div class="search-card">
+        <form action="/recherche" method="GET">
+            <div class="search-wrapper">
+                <input type="text" name="q" value="{{ query }}" class="search-input"
+                    placeholder="Nouvelle recherche...">
+                <button type="submit" class="btn-scan">🔍 SCANNER</button>
+            </div>
         </form>
-    </div>
-
-    <!-- Tableau résultats -->
-    <div class="card p-4 mb-5">
-        <div class="table-responsive">
-            <table class="table table-dark table-hover">
-                <thead>
-                    <tr>
-                        <th>ID</th>
-                        <th>Description</th>
-                        <th>Score</th>
-                        <th>Niveau</th>
-                        <th>Date</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for faille in failles %}
-                    <tr>
-                        <td>{{ faille.id }}</td>
-                        <td>{{ faille.description[:100] }}...</td>
-                        <td>{{ faille.score }}</td>
-                        <td>
-                            {% if faille.niveau == "Critique" %}
-                                <span class="badge bg-danger">🔴 Critique</span>
-                            {% elif faille.niveau == "Modérée" %}
-                                <span class="badge bg-warning text-dark">🟡 Modérée</span>
-                            {% else %}
-                                <span class="badge bg-success">🟢 Faible</span>
-                            {% endif %}
-                        </td>
-                        <td>{{ faille.date }}</td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
+        <div class="search-tags">
+            <a href="/recherche?q=windows" class="search-tag">🪟 Windows</a>
+            <a href="/recherche?q=linux" class="search-tag">🐧 Linux</a>
+            <a href="/recherche?q=android" class="search-tag">🤖 Android</a>
+            <a href="/recherche?q=apache" class="search-tag">🌐 Apache</a>
+            <a href="/recherche?q=cisco" class="search-tag">🔌 Cisco</a>
+            <a href="/recherche?q=chrome" class="search-tag">🌍 Chrome</a>
         </div>
     </div>
 
+    <!-- Tableau -->
+    <div class="section-title">📋 VULNÉRABILITÉS TROUVÉES</div>
+    <div class="table-card">
+        <div class="table-header">
+            <div class="table-title-text">Résultats pour "{{ query }}"</div>
+            <div class="table-count">{{ failles|length }} failles</div>
+        </div>
+        <table class="cyber-table">
+            <thead>
+                <tr>
+                    <th>CVE ID</th>
+                    <th>Description</th>
+                    <th>Score</th>
+                    <th>Niveau</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for faille in failles %}
+                <tr style="cursor:pointer;" onclick="window.location='/faille/{{ faille.id }}'">
+                    <td><span class="cve-id">{{ faille.id }}</span></td>
+                    <td>{{ faille.description[:120] }}...</td>
+                    <td>
+                        <span class="score-pill {% if faille.score >= 7 %}score-high{% elif faille.score >= 4 %}score-med{% else %}score-low{% endif %}">
+                            {{ faille.score }}
+                        </span>
+                    </td>
+                    <td>
+                        {% if faille.niveau == "Critique" %}
+                            <span class="badge-niveau badge-critique">🚨 Critique</span>
+                        {% elif faille.niveau == "Moderee" %}
+                            <span class="badge-niveau badge-moderee">⚠️ Modérée</span>
+                        {% else %}
+                            <span class="badge-niveau badge-faible">✅ Faible</span>
+                        {% endif %}
+                    </td>
+                    <td style="color:#adb5bd; font-size:0.8rem;">{{ faille.date }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+<div class="footer">
+    ⚡ CYBERSCAN — DJUIKOUO TALLA LINE DAVILA | <span>24G2688</span> | INF 232 EC2
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
